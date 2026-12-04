@@ -1,0 +1,27 @@
+# Stage 1: Build
+FROM --platform=$BUILDPLATFORM golang:1.16-alpine AS builder
+
+WORKDIR /src/usr/app/
+
+COPY code/example-backend .
+
+ARG TARGETOS
+ARG TARGETARCH
+
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
+    go build -o server .
+
+# Stage 2: Runtime
+FROM alpine:3.22
+
+WORKDIR /app
+
+RUN adduser -D -H appuser
+
+COPY --from=builder /src/usr/app/server .
+
+USER appuser
+
+EXPOSE 8080
+
+CMD ["./server"]
