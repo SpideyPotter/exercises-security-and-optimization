@@ -1,5 +1,5 @@
 # Stage 1: Build
-FROM --platform=$BUILDPLATFORM golang:1.16-alpine AS builder
+FROM --platform=$BUILDPLATFORM golang:1.24-alpine AS builder
 
 WORKDIR /src/usr/app/
 
@@ -22,6 +22,7 @@ COPY --from=builder /src/usr/app/server .
 
 USER appuser
 
+ENV REQUEST_ORIGIN=http://localhost:5001
 EXPOSE 8080
 
 CMD ["./server"]

@@ -1,18 +1,17 @@
-FROM node:16-alpine3.18
-    
+FROM node:16-alpine
+
 WORKDIR /myapp
+ARG REACT_APP_BACKEND_URL=http://localhost:8080
 
-COPY ../code/example-backend .
-
-ENV REACT_APP_BACKEND_URL=http://localhost/api
-RUN npm install && \
-    npm install -g serve && \
-    adduser -D appuser && \
+RUN --mount=type=bind,source=code/example-frontend,target=/src \
+    cp /src/package.json /src/package-lock.json . && \
+    cp -r /src/public /src/src . && \
+    npm ci --legacy-peer-deps && \
     npm run build && \
-    # remove the js source files
-    rm -rf src
+    npm install -g serve@14 && \
+    rm -rf /root/.npm node_modules public src package.json package-lock.json
 
-USER appuser
-
+USER node
+EXPOSE 5001
 CMD ["serve", "-s", "-l", "5001", "build"]
 

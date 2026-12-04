@@ -1,5 +1,5 @@
-FROM docker:latest
-WORKDIR /src/usr/app/
-COPY builder.sh .
-RUN chmod +x builder.sh
-ENTRYPOINT ["./builder.sh"]
+FROM docker:cli
+
+RUN apk add --no-cache git
+COPY --chmod=755 builder.sh /usr/local/bin/builder
+ENTRYPOINT ["/usr/local/bin/builder"]

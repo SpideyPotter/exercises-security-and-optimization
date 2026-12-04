@@ -1,24 +1,20 @@
-FROM ubuntu   
-    
-WORKDIR /myapp    
+FROM ubuntu:24.04
 
-COPY ../code/example-frontend .
+WORKDIR /myapp
+ARG REACT_APP_BACKEND_URL=http://localhost:8080
 
-ENV REACT_APP_BACKEND_URL=http://localhost/api
-RUN apt update && \
-    apt install -y curl && \
-    curl -sL https://deb.nodesource.com/setup_16.x | bash && \
-    apt install -y nodejs && \
-    npm install && \
-    npm install -g serve && \
+RUN --mount=type=bind,source=code/example-frontend,target=/src \
+    apt-get update && \
+    apt-get install -y --no-install-recommends ca-certificates nodejs npm && \
+    cp /src/package.json /src/package-lock.json . && \
+    cp -r /src/public /src/src . && \
+    npm ci --legacy-peer-deps && \
+    NODE_OPTIONS=--openssl-legacy-provider npm run build && \
+    npm install -g serve@14 && \
     useradd -m appuser && \
-    npm run build && \
-    # Remove curl and apt lists
-    apt-get purge -y --auto-remove curl && \
-    rm -rf /var/lib/apt/lists/* && \
-    # remove the js source files
-    rm -rf src
+    rm -rf /var/lib/apt/lists/* /root/.npm node_modules public src package.json package-lock.json
 
 USER appuser
 
+EXPOSE 5001
 CMD ["serve", "-s", "-l", "5001", "build"]

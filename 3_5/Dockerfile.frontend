@@ -2,23 +2,23 @@ FROM ubuntu:24.04
 WORKDIR /src/usr/app/
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl ca-certificates \
+    && apt-get install -y --no-install-recommends ca-certificates nodejs npm \
     && rm -rf /var/lib/apt/lists/*
 
-RUN curl -sL https://deb.nodesource.com/setup_16.x | bash
-RUN apt install -y nodejs
-RUN node -v && npm -v
-COPY ../code/example-frontend .
-RUN npm install --maxsockets=3 --fetch-retries=5 --fetch-timeout=600000 --no-audit --no-fund
-ENV REACT_APP_BACKEND_URL=/api
-RUN npm run build
-RUN npm install -g serve
+COPY code/example-frontend/package*.json ./
+RUN npm ci --legacy-peer-deps
+COPY code/example-frontend/public ./public
+COPY code/example-frontend/src ./src
+
+ARG REACT_APP_BACKEND_URL=http://localhost:8080
+RUN NODE_OPTIONS=--openssl-legacy-provider npm run build
+RUN npm install -g serve@14
 
 RUN useradd -m appuser
 RUN chown appuser .
 USER appuser
 
 EXPOSE 5001
-CMD ["serve","-s", "-l", "5001","build"]
+CMD ["serve", "-s", "-l", "5001", "build"]
 
 

@@ -2,15 +2,15 @@ FROM golang:1.24-alpine
 
 WORKDIR /myproject
 
-COPY ../code/example-backend .
-
-RUN go build && \
-    adduser -D appuser && \
-    # Remove stuff that are not needed
-    rm -rf cache common controller go.mod go.sum pgconnection router
+RUN --mount=type=bind,source=code/example-backend,target=/src \
+    cd /src && \
+    go build -mod=readonly -o /myproject/server . && \
+    go clean -cache -modcache && \
+    adduser -D appuser
 
 USER appuser
 
+ENV REQUEST_ORIGIN=http://localhost:5001
 EXPOSE 8080
 
 CMD ["./server"]
