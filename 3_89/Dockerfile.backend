@@ -3,11 +3,10 @@ FROM golang:1.24-alpine AS builder
 
 WORKDIR /myproject
 
-COPY go.mod go.sum ./
+COPY ../code/example-backend/ .
 
 RUN go mod download
 
-COPY . .
 
 RUN CGO_ENABLED=0 go build -o server .
 

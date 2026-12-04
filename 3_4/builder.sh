@@ -18,4 +18,8 @@ git clone "https://github.com/$git_repo.git" "$temp_dir"
 
 docker build -t "$docker_image" "$temp_dir"
 
+echo "$DOCKER_PWD" | docker login \
+    --username "$DOCKER_USER" \
+    --password-stdin
+
 docker push "$docker_image"
