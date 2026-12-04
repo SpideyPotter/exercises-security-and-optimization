@@ -2,16 +2,20 @@ FROM ubuntu:24.04
 WORKDIR /src/usr/app/
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates nodejs npm \
+    && apt-get install -y --no-install-recommends ca-certificates libatomic1 libstdc++6 \
     && rm -rf /var/lib/apt/lists/*
 
+COPY --from=node:16.20.2-bullseye-slim /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:16.20.2-bullseye-slim /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm
+
 COPY code/example-frontend/package*.json ./
-RUN npm ci --legacy-peer-deps
+RUN npm ci --legacy-peer-deps --no-audit --no-fund
 COPY code/example-frontend/public ./public
 COPY code/example-frontend/src ./src
 
 ARG REACT_APP_BACKEND_URL=http://localhost:8080
-RUN NODE_OPTIONS=--openssl-legacy-provider npm run build
+RUN npm run build
 RUN npm install -g serve@14
 
 RUN useradd -m appuser

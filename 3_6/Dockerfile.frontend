@@ -3,14 +3,17 @@ FROM ubuntu:24.04
 WORKDIR /myapp
 ARG REACT_APP_BACKEND_URL=http://localhost:8080
 
+COPY --from=node:16.20.2-bullseye-slim /usr/local/bin/node /usr/local/bin/node
+
 RUN --mount=type=bind,source=code/example-frontend,target=/src \
+    --mount=type=bind,from=node:16.20.2-bullseye-slim,source=/usr/local/lib/node_modules/npm,target=/opt/npm \
     apt-get update && \
-    apt-get install -y --no-install-recommends ca-certificates nodejs npm && \
+    apt-get install -y --no-install-recommends ca-certificates libatomic1 libstdc++6 && \
     cp /src/package.json /src/package-lock.json . && \
     cp -r /src/public /src/src . && \
-    npm ci --legacy-peer-deps && \
-    NODE_OPTIONS=--openssl-legacy-provider npm run build && \
-    npm install -g serve@14 && \
+    node /opt/npm/bin/npm-cli.js ci --legacy-peer-deps --no-audit --no-fund && \
+    node /opt/npm/bin/npm-cli.js run build && \
+    node /opt/npm/bin/npm-cli.js install --global --prefix /usr/local serve@14 && \
     useradd -m appuser && \
     rm -rf /var/lib/apt/lists/* /root/.npm node_modules public src package.json package-lock.json
 

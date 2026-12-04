@@ -77,7 +77,7 @@ docker build -f "$BACKEND_DOCKERFILE" -t "$BACKEND_IMAGE" "$REPO_ROOT" >/dev/nul
   || fail "docker build failed for 3_5/Dockerfile.backend"
 pass "backend image builds"
 
-docker build -f "$FRONTEND_DOCKERFILE" -t "$FRONTEND_IMAGE" "$REPO_ROOT" >/dev/null 2>&1 \
+docker build --progress=plain -f "$FRONTEND_DOCKERFILE" -t "$FRONTEND_IMAGE" "$REPO_ROOT" \
   || fail "docker build failed for 3_5/Dockerfile.frontend"
 pass "frontend image builds"
 
